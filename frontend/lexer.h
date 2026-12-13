@@ -15,6 +15,7 @@ enum TokenType
     TOKEN_OP,
 
     TOKEN_IF,
+    TOKEN_PRINT,
 
     TOKEN_LPAREN,
     TOKEN_RPAREN,

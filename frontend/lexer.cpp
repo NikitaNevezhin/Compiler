@@ -70,6 +70,12 @@ static int TokenCtor(Token* token, const char* val_buff)
             return 0;
         }
 
+        if (strcmp(val_buff, "print") == 0)
+        {
+            token->token_type = TOKEN_PRINT;
+            return 0;
+        }
+
         for (int i = 0; i < TOTAL_OPS; i++)
         {
             if (strcmp(val_buff, OP_TABLE[i].designation) == 0)

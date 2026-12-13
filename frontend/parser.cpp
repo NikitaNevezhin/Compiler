@@ -17,6 +17,8 @@ static Node*        ParseBlock             (TokenList* token_list);
 
 static Node*        ParseStatement         (TokenList* token_list);
 
+static Node*        ParsePrint             (TokenList* token_list);
+
 static Node*        ParseAssignment        (TokenList* token_list);
 
 static Node*        ParseIf                (TokenList* token_list);
@@ -239,6 +241,46 @@ static Node* ParseAssignment(TokenList* token_list)
     return NewNode(OP, {.op_type = ASSIGN}, lvalue, rvalue);
 }
 
+static Node* ParsePrint(TokenList* token_list)
+{
+    assert(token_list);
+
+    // skip 'print'
+    token_list->pos++;
+
+    if (token_list->data[token_list->pos].token_type != TOKEN_LPAREN)
+    {
+        PRINT_RED("Syntax error in %s, expected '('\n", __func__);
+        return NULL;
+    }
+
+    // skip '('
+    token_list->pos++;
+
+    Node* expression = ParseExpression(token_list);
+    if (expression == NULL) return NULL;
+
+    if (token_list->data[token_list->pos].token_type != TOKEN_RPAREN)
+    {
+        PRINT_RED("Syntax error in %s, expected ')'\n", __func__);
+        return NULL;
+    }
+
+    // skip ')'
+    token_list->pos++;
+
+    if (token_list->data[token_list->pos].token_type != TOKEN_SEMICOLON)
+    {
+        PRINT_RED("Syntax error, unfinished assignment statement on pos %d - expected ';'\n", token_list->pos);
+        return NULL;
+    }
+
+    // skip ';'
+    token_list->pos++;
+
+    return NewNode(STATEMENT_PRINT, {}, expression, NULL);
+}
+
 static Node* ParseIf(TokenList* token_list)
 {
     assert(token_list);
@@ -282,6 +324,11 @@ static Node* ParseStatement(TokenList* token_list)
     if (curr_token.token_type == TOKEN_IF)
     {
         return ParseIf(token_list);
+    }
+
+    else if (curr_token.token_type == TOKEN_PRINT)
+    {
+        return ParsePrint(token_list);
     }
 
     return ParseAssignment(token_list);
