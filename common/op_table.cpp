@@ -1,11 +1,6 @@
 #include "op_table.h"
 
-#include <assert.h>
-
-#include "../utils/FloatTools.h"
-#include "../utils/PrintColor.h"
-
-#include "../diff/dsl.h"
+#include <math.h>
 
 #include "op_calc.h"
 
@@ -13,8 +8,6 @@
 // If you wanna add a new operation, remember to:
 // 1) Add op_code in enum OpType in tree/tree.h
 // 2) Add CalcOp  in op_calc.cpp
-// 3) Add DiffOp  in op_diff.cpp
-// 4) ADd TexOp   in op_tex.cpp
 // and your command will be ready to be used
 
 const OpInfo OP_TABLE[TOTAL_OPS] =

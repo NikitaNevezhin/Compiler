@@ -1,8 +1,9 @@
 #include "op_calc.h"
 
 #include <math.h>
-#include "../utils/PrintColor.h"
+
 #include "../utils/FloatTools.h"
+#include "../utils/PrintColor.h"
 
 double CalcAdd(double a, double b)
 {

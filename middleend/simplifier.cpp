@@ -1,7 +1,12 @@
 #include "simplifier.h"
-#include "dsl.h"
-#include "../utils/FloatTools.h"
+
+#include <assert.h>
+#include <stdlib.h>
+
+#include "../common/dsl.h"
 #include "../common/op_table.h"
+#include "../utils/FloatTools.h"
+#include "../utils/PrintColor.h"
 
 static int      FoldConstTriangle           (Node* parent);
 

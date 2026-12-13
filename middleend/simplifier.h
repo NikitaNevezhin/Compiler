@@ -2,7 +2,7 @@
 
 #define SIMPLIFIER_H
 
-#include "../tree/tree.h"
+#include "../common/AST.h"
 
 int          SimplifyTree           (Tree* tree);
 

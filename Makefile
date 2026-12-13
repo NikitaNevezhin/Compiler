@@ -12,12 +12,13 @@ CFLAGS = -Wall -Wextra -Weffc++ -Wcast-align -Wcast-qual -Wctor-dtor-privacy -We
 -MMD 
 
 # -MMD created .d file with header files target depends on
-
-SOURCES = main.cpp \
-		  utils/StringTools.cpp utils/FloatTools.cpp utils/FileTools.cpp \
-		  tree/tree_general.cpp tree/tree_graph_dump.cpp \
-		  diff/expr_parser.cpp diff/calc.cpp diff/lexer.cpp diff/simplifier.cpp \
-		  common/op_calc.cpp common/op_table.cpp
+ 
+SOURCES = main.cpp                        \
+		  $(wildcard backend/*.cpp)       \
+		  $(wildcard common/*.cpp)        \
+		  $(wildcard frontend/*.cpp)      \
+		  $(wildcard middleend/*.cpp)     \
+		  $(wildcard utils/*.cpp)         
 
 OBJECTS = $(addprefix build/, $(SOURCES:.cpp=.o))  # literally - split SOURCES into words and then replace every .cpp suffix with .o suffix
 

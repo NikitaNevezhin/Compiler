@@ -1,6 +1,7 @@
 #include <stdlib.h>
-#include <stdio.h>
-#include "diff/expr_parser.h"
+
+#include "frontend/parser.h"
+#include "utils/PrintColor.h"
 
 
 const char* TEX_FILENAME = "dump/tex_dump.tex";

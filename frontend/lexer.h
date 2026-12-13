@@ -2,7 +2,7 @@
 
 #define LEXER_H
 
-#include "../tree/tree.h"
+#include "../common/AST.h"
 
 // --------------------------------
 //        HELPER STRUCTURES

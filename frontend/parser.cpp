@@ -1,8 +1,11 @@
-#include "expr_parser.h"
-#include "lexer.h"
+#include "parser.h"
 
+#include <assert.h>
+
+#include "../common/dsl.h"
 #include "../common/op_table.h"
-#include "dsl.h"
+#include "lexer.h"
+#include "../utils/PrintColor.h"
 
 // --------------------------------
 //        HELPER FUNCTIONS

@@ -2,7 +2,7 @@
 
 #define OP_TABLE_H
 
-#include "../tree/tree.h"
+#include "AST.h"
 
 typedef double (*UnaryCalcFunc)(double);
 

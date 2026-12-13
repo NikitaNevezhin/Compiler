@@ -2,7 +2,7 @@
 
 #define EXPR_PARSER_H
 
-#include "../tree/tree.h"
+#include "../common/AST.h"
 
 int          ParseTree              (Tree* tree, const char* filename);
 

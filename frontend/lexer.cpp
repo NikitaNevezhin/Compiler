@@ -1,7 +1,12 @@
 #include "lexer.h"
 
+#include <assert.h>
+#include <stdio.h>
+
 #include "../common/op_table.h"
 #include "../utils/FileTools.h"
+#include "../utils/FloatTools.h"
+#include "../utils/StringTools.h"
 
 static int          Tokenize               (const char* file_buff, TokenList* token_list);
 
@@ -9,7 +14,7 @@ static int          TokenCtor              (Token* token, const char* val_buff);
 
 static int          TokenListCtor          (TokenList* token_list, int capacity);
 
-static const char* GetTokenType(Token token);
+static const char*  GetTokenType           (Token token);
 
 
 
@@ -229,7 +234,6 @@ int TokenizeFile(const char* filename, TokenList* token_list)
 
 static const char* GetTokenType(Token token)
 {
-    {
     #define CASE_ENUM(x) case x: return #x;
 
     switch (token.token_type)
@@ -248,8 +252,6 @@ static const char* GetTokenType(Token token)
     }
 
     #undef CASE_ENUM
-}
-
 }
 
 int PrintTokenList(TokenList* token_list)

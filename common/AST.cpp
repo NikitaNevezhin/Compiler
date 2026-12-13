@@ -1,11 +1,11 @@
-#include "tree.h"
-#include <stdlib.h>
-#include <assert.h>
+#include "AST.h"
 
-#include "../utils/PrintColor.h"
-#include "../utils/StringTools.h"
+#include <assert.h>
+#include <stdlib.h>
 
 #include "../common/op_table.h"
+#include "../utils/PrintColor.h"
+
 
 Node* NewNode(NodeType node_type, NodeVal val, Node* left, Node* right)
 {

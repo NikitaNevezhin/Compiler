@@ -1,14 +1,9 @@
-#ifndef TREE_H
+#ifndef AST_H
 
-#define TREE_H
+#define AST_H
 
 #include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
-#include <assert.h>
 
-#include "../utils/PrintColor.h"
-#include "../utils/StringTools.h"
 
 // ---------------------------------------------
 //              General defines
@@ -19,7 +14,7 @@
 #define TERM_CMD_MAX_SIZE 256  // idk, let it be 256
 #define VAL_MAX_SIZE 256       // still no idea what to choose
 
-#define TOTAL_NODE_TYPES 3
+#define TOTAL_NODE_TYPES 5
 #define TOTAL_OPS OP_NONE
 #define TOTAL_VARS 3
 
@@ -124,10 +119,12 @@ struct NodeTypeInfo
 };
 
 const NodeTypeInfo NODE_TYPE_TABLE[TOTAL_NODE_TYPES] =
-{   
-    { NUM, "NUM", "#E3F2FD" },                          // USER!!!!!!!!!!!
-    { VAR, "VAR", "#43A047" },                          // DONT CHANGE THE ORDER!!!!!
-    {  OP,  "OP", "#FFF3E0" }                           // GET THE FUCK OUT!!!!!!!!!
+{             
+    {           NUM,       "NUM", "#E3F2FD" },                          // USER!!!!!!!!!!!
+    {           VAR,       "VAR", "#C1E1C1" },                          // DONT CHANGE THE ORDER!!!!!
+    {            OP,        "OP", "#FFF3E0" },                          // GET THE FUCK OUT!!!!!!!!!
+    {STATEMENT_LINK, "LINK_STMT", "#C4CED4" },
+    {  STATEMENT_IF,   "IF_STMT", "#CBC3E3" }
 };
 
 

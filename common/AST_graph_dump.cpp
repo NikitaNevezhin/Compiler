@@ -1,11 +1,10 @@
-#include "tree.h"
-#include <stdlib.h>
-#include <assert.h>
+#include "AST.h"
 
-#include "../utils/PrintColor.h"
-#include "../utils/StringTools.h"
+#include <assert.h>
+#include <stdlib.h>
 
 #include "../common/op_table.h"
+#include "../utils/PrintColor.h"
 
 // --------------------------------
 //        HELPER FUNCTIONS
@@ -18,7 +17,7 @@ static int             GenerateTreeDump        (FILE* dot_file, const Node* root
 static int             GenerateDotFile         (Node* root, const char* dot_filename, int dump_counter);
         
 static int             TreeGenerateHtmlFile    (Tree* tree,  const char* html_filename, 
-                                         const char* file, int line, const char* func);
+                                                const char* file, int line, const char* func);
 
 
 int FormatNodeVal(const Node* node, char* val_buff)
@@ -50,6 +49,18 @@ int FormatNodeVal(const Node* node, char* val_buff)
             break;
         }
 
+        case STATEMENT_IF:
+        {
+            sprintf(val_buff, "%s", "IF");
+            break;
+        }
+
+        case STATEMENT_LINK:
+        {
+            sprintf(val_buff, "%s", "STMT_LINK");
+            break;
+        }
+
         default: sprintf(val_buff, "%s", "UNKNOWN"); break;
     }
 
@@ -72,15 +83,6 @@ static int GenerateNodeDump(FILE* dot_file, const Node* node, int node_idx, int 
 
     char val_buff[VAL_MAX_SIZE] = {};
     FormatNodeVal(node, val_buff);
-
-    switch (node->node_type)
-    {
-        case NUM: bgcolor = "#E3F2FD"; break;
-        case VAR: bgcolor = "#E8F5E9"; break;
-        case OP:  bgcolor = "#FFF3E0"; break;
-
-        default:  bgcolor = "#FFFFE0";
-    }
 
     fprintf(
             dot_file, 

@@ -2,8 +2,7 @@
 
 #define DSL_H
 
-#include <math.h>
-#include "../tree/tree.h"
+#include "AST.h"
 
 // -------------------------------------------
 // DSL for convinient work with function Diff
