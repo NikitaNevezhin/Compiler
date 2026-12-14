@@ -17,6 +17,8 @@ int main(void)
 
     GenerateAsm(&AST, ASM_FILENAME);
 
+    
+
     return EXIT_SUCCESS;
 }
 

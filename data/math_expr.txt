@@ -1,2 +1,2 @@
-like = 10;
+_ = 10;
 print(like);

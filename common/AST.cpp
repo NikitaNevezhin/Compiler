@@ -54,6 +54,8 @@ int TreeDestroy(Tree* tree)
 
     NodeDestroy(tree->root);
 
+    free(tree->name_table);
+
     return 0;
 }
 

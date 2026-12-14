@@ -216,11 +216,11 @@ static int Tokenize(const char* file_buff, TokenList* token_list)
             token_list->size++;
         }
 
-        else if (isalpha(*file_buff))
+        else if (isalpha(*file_buff) || *file_buff == '_')
         {
             char word_buff[256] = {};
             int curr_idx = 0;
-            while (isalpha(*file_buff))
+            while (isalpha(*file_buff) || *file_buff == '_')
             {
                 word_buff[curr_idx] = *file_buff;
                 curr_idx++;
