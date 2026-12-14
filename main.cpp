@@ -5,13 +5,13 @@
 #include "utils/PrintColor.h"
 
 
-const char* ASM_FILENAME = "asm_code.asm";
-const char* EXPR_FILENAME = "data/math_expr.txt";
+const char* ASM_FILENAME  = "asm_code.asm";
+const char* CODE_FILENAME = "data/my_code.txt";
 
 int main(void)
 {
     Tree AST = {};
-    ParseTree(&AST, EXPR_FILENAME);
+    ParseTree(&AST, CODE_FILENAME);
     TREE_GRAPH_DUMP(&AST, "dump/tree_dump.html");
     if (AST.root == NULL) PRINT_RED("AST is NULL");
 
@@ -19,7 +19,3 @@ int main(void)
 
     return EXIT_SUCCESS;
 }
-
-// TODO: reorganize SPU
-//       1. MakeFile
-//       2. 
