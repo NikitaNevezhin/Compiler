@@ -1,2 +1,2 @@
-_ = 10;
-print(like);
+x = 2;
+print(x);

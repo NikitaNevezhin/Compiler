@@ -220,7 +220,7 @@ static int Tokenize(const char* file_buff, TokenList* token_list)
         {
             char word_buff[256] = {};
             int curr_idx = 0;
-            while (isalpha(*file_buff) || *file_buff == '_')
+            while (isalnum(*file_buff) || *file_buff == '_') // if we got here, then first symbol is already not a digit hence it is a variable
             {
                 word_buff[curr_idx] = *file_buff;
                 curr_idx++;

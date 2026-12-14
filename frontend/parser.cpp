@@ -240,6 +240,8 @@ static Node* ParseAssignment(TokenList* token_list)
 
     Node* lvalue = NewNode(VAR, {.ram_idx = var_token.token_value.ram_idx}, NULL, NULL);
 
+    token_list->name_table->data[var_token.token_value.ram_idx].is_declared = true;
+
     return NewNode(OP, {.op_type = ASSIGN}, lvalue, rvalue);
 }
 
@@ -346,6 +348,17 @@ static Node* ParseFactor(TokenList* token_list)
 
         case TOKEN_VAR:
         {
+            if (token_list->name_table->data[curr_token.token_value.ram_idx].is_declared == false)
+            {
+                PRINT_RED
+                (
+                    "Declaration error, variable <%s> used before declaration\n", 
+                    token_list->name_table->data[curr_token.token_value.ram_idx].name
+                );
+
+                return NULL;
+            }
+            
             token_list->pos++;
             
             return NewNode(VAR, curr_token.token_value, NULL, NULL);

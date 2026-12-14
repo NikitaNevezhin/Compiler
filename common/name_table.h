@@ -2,10 +2,14 @@
 
 #define NAME_TABLE_H
 
+#include <stdbool.h>
+
 struct VarInfo
 {
     const char* name;
     int ram_idx; 
+
+    bool is_declared;
 };
 
 struct NameTable
