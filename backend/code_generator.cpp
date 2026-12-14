@@ -8,6 +8,28 @@
 static int   GenerateSubtree     (const Node* root, FILE* asm_file, int* label_counter);
 
 
+int GenerateAsm(const Tree* ast, const char* asm_filename)
+{
+    assert(ast);
+    assert(asm_filename);
+
+    FILE* asm_file = fopen(asm_filename, "w");
+
+    if (asm_file == NULL)
+    {
+        PRINT_RED("Failed to open asm_file in %s\n", __func__);
+        return 1;
+    }
+
+    int label_counter = 0;
+    GenerateSubtree(ast->root, asm_file, &label_counter);
+    fprintf(asm_file, "HLT\n");
+
+    fclose(asm_file);
+
+    return 0;
+}
+
 static int GenerateSubtree(const Node* root, FILE* asm_file, int* label_counter)
 {
     assert(asm_file);
@@ -88,24 +110,3 @@ static int GenerateSubtree(const Node* root, FILE* asm_file, int* label_counter)
     return 0;
 }
 
-int GenerateAsm(const Tree* ast, const char* asm_filename)
-{
-    assert(ast);
-    assert(asm_filename);
-
-    FILE* asm_file = fopen(asm_filename, "w");
-
-    if (asm_file == NULL)
-    {
-        PRINT_RED("Failed to open asm_file in %s\n", __func__);
-        return 1;
-    }
-
-    int label_counter = 0;
-    GenerateSubtree(ast->root, asm_file, &label_counter);
-    fprintf(asm_file, "HLT\n");
-
-    fclose(asm_file);
-
-    return 0;
-}

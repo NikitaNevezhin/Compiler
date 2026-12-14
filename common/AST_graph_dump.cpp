@@ -69,6 +69,20 @@ int FormatNodeVal(const Node* node, NameTable* name_table, char* val_buff)
     return 0;
 }
 
+// -----------MAIN DUMP FUNCTION---------------
+
+int TreeGraphDump(Tree* tree, const char* html_filename, 
+                  const char* file, int line, const char* func)
+{
+    assert(tree);
+
+    TreeGenerateHtmlFile(tree, html_filename, file, line, func);
+
+    return 0;
+}
+
+// ---------------------------------------------
+
 static int GenerateNodeDump(FILE* dot_file, const Node* node, NameTable* name_table, int node_idx, int dump_counter) // rootGenerateDotFile helper func
 {
     assert(dot_file);
@@ -309,15 +323,5 @@ static int TreeGenerateHtmlFile(Tree* tree, const char* html_filename,
     remove(svg_filename);
 
     dump_counter++;
-    return 0;
-}
-
-int TreeGraphDump(Tree* tree, const char* html_filename, 
-                  const char* file, int line, const char* func)
-{
-    assert(tree);
-
-    TreeGenerateHtmlFile(tree, html_filename, file, line, func);
-
     return 0;
 }

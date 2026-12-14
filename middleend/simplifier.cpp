@@ -21,6 +21,27 @@ static int      CollapseTriangleToZero      (Node* node);
 static Node*    RemoveNeutralElements       (Node* node, bool* is_changed);
 
 
+int SimplifyTree(Tree* tree)
+{
+    assert(tree);
+
+    if (tree->root == NULL) return 0;
+    bool is_changed = true;
+    while (is_changed)
+    {
+        is_changed = false;
+        tree->root = FoldConstants(tree->root, &is_changed);
+        tree->root = RemoveNeutralElements(tree->root, &is_changed);
+    }
+
+    if (tree->root != NULL)
+    {
+        tree->root->parent = NULL;
+    }
+
+    return 0;
+}
+
 static int FoldConstTriangle(Node* parent)
 {
     assert(parent);
@@ -230,25 +251,4 @@ static Node* RemoveNeutralElements(Node* node, bool* is_changed)
     if(CollapseNeutralTriangle(node)) *is_changed = true;
 
     return node;
-}
-
-int SimplifyTree(Tree* tree)
-{
-    assert(tree);
-
-    if (tree->root == NULL) return 0;
-    bool is_changed = true;
-    while (is_changed)
-    {
-        is_changed = false;
-        tree->root = FoldConstants(tree->root, &is_changed);
-        tree->root = RemoveNeutralElements(tree->root, &is_changed);
-    }
-
-    if (tree->root != NULL)
-    {
-        tree->root->parent = NULL;
-    }
-
-    return 0;
 }

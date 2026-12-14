@@ -9,16 +9,78 @@
 #include "../utils/FloatTools.h"
 #include "../utils/StringTools.h"
 
-static int          Tokenize               (const char* file_buff, TokenList* token_list);
-
 static int          TokenCtor              (Token* token, const char* val_buff, NameTable* name_table);
 
 static int          TokenListCtor          (TokenList* token_list, int capacity);
 
 static const char*  GetTokenType           (Token token);
 
+static int          Tokenize               (const char* file_buff, TokenList* token_list);
 
 
+int TokenizeFile(const char* filename, TokenList* token_list)
+{
+    assert(filename);
+    assert(token_list);
+
+    int size = GetFileSize(filename);
+
+    char* file_buff = (char*)calloc(size + 1, sizeof(char));
+
+    if (file_buff == NULL)
+    {
+        PRINT_RED("callocation failure in %s\n", __func__);
+        return 1;
+    }
+
+    ReadFromFile(filename, file_buff, size);
+    StripSpaces(file_buff);
+
+    TokenListCtor(token_list, size + 1);
+
+    Tokenize(file_buff, token_list);
+
+    free(file_buff);
+
+    return 0;
+}
+
+int TokenListDtor(TokenList* list)
+{
+    assert(list);
+
+    free(list->data);
+    list->data     = NULL;
+    list->size     = 0;
+    list->capacity = 0;
+    list->pos      = 0;
+
+    return 0;
+}
+
+bool IsCurrTokenOp(TokenList* token_list, OpType target_op)
+{
+    assert(token_list);
+
+    Token curr = token_list->data[token_list->pos];
+    return (curr.token_type == TOKEN_OP && curr.token_value.op_type == target_op);
+}
+
+int PrintTokenList(TokenList* token_list)
+{
+    assert(token_list);
+
+    int size = token_list->size;
+
+    for (int i = 0; i < size; i++)
+    {
+        Token curr_token = token_list->data[i];
+
+        printf("Token #%d: type=%s\n", i, GetTokenType(curr_token));
+    }
+
+    return 0;
+}
 
 static int TokenCtor(Token* token, const char* val_buff, NameTable* name_table)
 {
@@ -121,27 +183,6 @@ static int TokenListCtor(TokenList* token_list, int capacity)
     return 0;
 }
 
-int TokenListDtor(TokenList* list)
-{
-    assert(list);
-
-    free(list->data);
-    list->data     = NULL;
-    list->size     = 0;
-    list->capacity = 0;
-    list->pos      = 0;
-
-    return 0;
-}
-
-bool IsCurrTokenOp(TokenList* token_list, OpType target_op)
-{
-    assert(token_list);
-
-    Token curr = token_list->data[token_list->pos];
-    return (curr.token_type == TOKEN_OP && curr.token_value.op_type == target_op);
-}
-
 static int Tokenize(const char* file_buff, TokenList* token_list)
 {
     assert(file_buff);
@@ -215,32 +256,7 @@ static int Tokenize(const char* file_buff, TokenList* token_list)
     return 0;
 }
 
-int TokenizeFile(const char* filename, TokenList* token_list)
-{
-    assert(filename);
-    assert(token_list);
 
-    int size = GetFileSize(filename);
-
-    char* file_buff = (char*)calloc(size + 1, sizeof(char));
-
-    if (file_buff == NULL)
-    {
-        PRINT_RED("callocation failure in %s\n", __func__);
-        return 1;
-    }
-
-    ReadFromFile(filename, file_buff, size);
-    StripSpaces(file_buff);
-
-    TokenListCtor(token_list, size + 1);
-
-    Tokenize(file_buff, token_list);
-
-    free(file_buff);
-
-    return 0;
-}
 
 static const char* GetTokenType(Token token)
 {
@@ -263,20 +279,3 @@ static const char* GetTokenType(Token token)
 
     #undef CASE_ENUM
 }
-
-int PrintTokenList(TokenList* token_list)
-{
-    assert(token_list);
-
-    int size = token_list->size;
-
-    for (int i = 0; i < size; i++)
-    {
-        Token curr_token = token_list->data[i];
-
-        printf("Token #%d: type=%s\n", i, GetTokenType(curr_token));
-    }
-
-    return 0;
-}
-
