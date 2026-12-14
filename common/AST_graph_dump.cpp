@@ -10,17 +10,19 @@
 //        HELPER FUNCTIONS
 // --------------------------------
 
-static int             GenerateNodeDump        (FILE* dot_file, const Node* node, int node_idx, int dump_counter);
+static int             GenerateNodeDump        (FILE* dot_file, const Node* node, NameTable* name_table, 
+                                                int node_idx, int dump_counter);
         
-static int             GenerateTreeDump        (FILE* dot_file, const Node* root, int* node_idx, int dump_counter);
+static int             GenerateTreeDump        (FILE* dot_file, const Node* root, NameTable* name_table, 
+                                                int* node_idx, int dump_counter);
         
-static int             GenerateDotFile         (Node* root, const char* dot_filename, int dump_counter);
+static int             GenerateDotFile         (Tree* tree, const char* dot_filename, int dump_counter);
         
 static int             TreeGenerateHtmlFile    (Tree* tree,  const char* html_filename, 
                                                 const char* file, int line, const char* func);
 
 
-int FormatNodeVal(const Node* node, char* val_buff)
+int FormatNodeVal(const Node* node, NameTable* name_table, char* val_buff)
 {
     assert(node);
     assert(val_buff);
@@ -35,7 +37,7 @@ int FormatNodeVal(const Node* node, char* val_buff)
 
         case VAR:
         {
-            sprintf(val_buff, "%s", VAR_TABLE[node->val.var_idx].name);
+            sprintf(val_buff, "%s", name_table->data[node->val.ram_idx]);
             break;
         }
 
@@ -67,7 +69,7 @@ int FormatNodeVal(const Node* node, char* val_buff)
     return 0;
 }
 
-static int GenerateNodeDump(FILE* dot_file, const Node* node, int node_idx, int dump_counter) // rootGenerateDotFile helper func
+static int GenerateNodeDump(FILE* dot_file, const Node* node, NameTable* name_table, int node_idx, int dump_counter) // rootGenerateDotFile helper func
 {
     assert(dot_file);
     assert(node);
@@ -82,7 +84,7 @@ static int GenerateNodeDump(FILE* dot_file, const Node* node, int node_idx, int 
     }
 
     char val_buff[VAL_MAX_SIZE] = {};
-    FormatNodeVal(node, val_buff);
+    FormatNodeVal(node, name_table, val_buff);
 
     fprintf(
             dot_file, 
@@ -102,21 +104,21 @@ static int GenerateNodeDump(FILE* dot_file, const Node* node, int node_idx, int 
     return 0;
 }
 
-static int GenerateTreeDump(FILE* dot_file, const Node* root, int* node_idx, int dump_counter)
+static int GenerateTreeDump(FILE* dot_file, const Node* root, NameTable* name_table, int* node_idx, int dump_counter)
 {
     assert(dot_file);
     assert(root);
+    assert(name_table);
 
     int curr_idx = *(node_idx);
-
-    GenerateNodeDump(dot_file, root, curr_idx, dump_counter);
+    GenerateNodeDump(dot_file, root, name_table, curr_idx, dump_counter);
 
     (*node_idx)++; // for children
 
     if (root->left)
     {
         int left_idx = *node_idx; // left child index (saving it as it's gonna be lost in the next line)
-        GenerateTreeDump(dot_file, root->left, node_idx, dump_counter);
+        GenerateTreeDump(dot_file, root->left, name_table, node_idx, dump_counter);
         fprintf(dot_file, "        d%d_node_%d:l -> d%d_node_%d:n\n", dump_counter, curr_idx, dump_counter, left_idx);
         fprintf(dot_file, "        d%d_node_%d -> d%d_node_%d [color=\"#4169E1\", style=\"dashed\", constraint=false];\n", 
                 dump_counter, left_idx, dump_counter, curr_idx);
@@ -131,7 +133,7 @@ static int GenerateTreeDump(FILE* dot_file, const Node* root, int* node_idx, int
     if (root->right) 
     {
         int right_idx = *node_idx; // right child index (saving it as it's gonna be lost in the next line)
-        GenerateTreeDump(dot_file, root->right, node_idx, dump_counter);
+        GenerateTreeDump(dot_file, root->right, name_table, node_idx, dump_counter);
         fprintf(dot_file, "        d%d_node_%d:r -> d%d_node_%d:n\n", dump_counter, curr_idx, dump_counter, right_idx);
         fprintf(dot_file, "        d%d_node_%d -> d%d_node_%d [color=\"#4169E1\", style=\"dashed\", constraint=false];\n", 
                 dump_counter, right_idx, dump_counter, curr_idx);
@@ -146,9 +148,9 @@ static int GenerateTreeDump(FILE* dot_file, const Node* root, int* node_idx, int
     return 0;
 }
 
-static int GenerateDotFile(Node* root, const char* dot_filename, int dump_counter)
+static int GenerateDotFile(Tree* tree, const char* dot_filename, int dump_counter)
 {
-    assert(root);
+    assert(tree);
     assert(dot_filename);
 
     FILE* dot_file = fopen(dot_filename, "w");
@@ -171,7 +173,7 @@ static int GenerateDotFile(Node* root, const char* dot_filename, int dump_counte
 
     int start_idx = 0;
     int* node_idx = &start_idx;
-    GenerateTreeDump(dot_file, root, node_idx, dump_counter);
+    GenerateTreeDump(dot_file, tree->root, tree->name_table, node_idx, dump_counter);
 
     fprintf(dot_file, "}\n");
 
@@ -194,8 +196,7 @@ static int TreeGenerateHtmlFile(Tree* tree, const char* html_filename,
     const char* dot_filename = "temp_dot_file.dot"; // this file's gonna be destroyed
     const char* svg_filename = "temp_svg_file.svg"; // this file's gonna be destroyed
 
-
-    GenerateDotFile(tree->root, dot_filename, dump_counter);
+    GenerateDotFile(tree, dot_filename, dump_counter);
 
 
     // creating svg
@@ -283,9 +284,8 @@ static int TreeGenerateHtmlFile(Tree* tree, const char* html_filename,
         "        <pre class=\"light-log\">\n"
         "TreeDump #%d was called in %s:%d in function %s()\n"
         "Root address: %p\n"
-        "Total nodes:  %d\n"
         "        </pre>\n\n",
-        dump_counter, file, line, func, tree->root, tree->total_nodes
+        dump_counter, file, line, func, tree->root
     );
 
     fprintf(html_file, 

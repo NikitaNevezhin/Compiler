@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <stdio.h>
 
+#include "../common/name_table.h"
 #include "../common/op_table.h"
 #include "../utils/FileTools.h"
 #include "../utils/FloatTools.h"
@@ -10,7 +11,7 @@
 
 static int          Tokenize               (const char* file_buff, TokenList* token_list);
 
-static int          TokenCtor              (Token* token, const char* val_buff);
+static int          TokenCtor              (Token* token, const char* val_buff, NameTable* name_table);
 
 static int          TokenListCtor          (TokenList* token_list, int capacity);
 
@@ -19,7 +20,7 @@ static const char*  GetTokenType           (Token token);
 
 
 
-static int TokenCtor(Token* token, const char* val_buff)
+static int TokenCtor(Token* token, const char* val_buff, NameTable* name_table)
 {
     assert(val_buff);
     assert(token);
@@ -32,7 +33,7 @@ static int TokenCtor(Token* token, const char* val_buff)
         return 0;
     }
 
-    if (strlen(val_buff) > 0)  // operator or variable or if statement
+    if (strlen(val_buff) > 0)  // operator or variable or if statement or print_statement
     {
         if (strcmp(val_buff, "(") == 0) 
         {
@@ -86,15 +87,12 @@ static int TokenCtor(Token* token, const char* val_buff)
             }
         }
 
-        for (int i = 0; i < TOTAL_VARS; i++)
-        {
-            if (strcmp(val_buff, VAR_TABLE[i].name) == 0)
-            {
-                token->token_type = TOKEN_VAR;
-                token->token_value.var_idx = VAR_TABLE[i].idx;
-                return 0;
-            }
-        }
+        // otherwise it is a variable
+
+        token->token_type = TOKEN_VAR;
+        token->token_value.ram_idx = NameSetOrGet(name_table, strdup(val_buff));
+
+        return 0;
     }
 
     return 1;  // could not get value
@@ -116,6 +114,9 @@ static int TokenListCtor(TokenList* token_list, int capacity)
     token_list->size = 0;
     token_list->capacity = capacity;
     token_list->pos = 0;
+
+    token_list->name_table = (NameTable*)calloc(1, sizeof(NameTable));
+    NameTableCtor(token_list->name_table, 256); //FIXME: magic number
 
     return 0;
 }
@@ -165,10 +166,13 @@ static int Tokenize(const char* file_buff, TokenList* token_list)
             }
             num_buff[curr_idx] = '\0';
 
-            curr_token->token_type = TOKEN_NUM;
-            curr_token->token_value.num_val = strtod(num_buff, NULL);
+            if (TokenCtor(curr_token, num_buff, token_list->name_table) == 1)
+            {
+                PRINT_RED("Could not read token %c in %s\n", *file_buff, __func__);
+                return 1;
+            }
+
             token_list->size++;
-            continue;
         }
 
         else if (isalpha(*file_buff))
@@ -183,7 +187,7 @@ static int Tokenize(const char* file_buff, TokenList* token_list)
             }
 
             word_buff[curr_idx] = '\0';
-            if (TokenCtor(curr_token, word_buff) != 0)
+            if (TokenCtor(curr_token, word_buff, token_list->name_table) != 0)
             {
                 PRINT_RED("Unknown word '%s' in %s\n", word_buff, __func__);
                 return 1;
@@ -195,7 +199,7 @@ static int Tokenize(const char* file_buff, TokenList* token_list)
         else
         {
             char val_buff[] = {*file_buff, '\0'};
-            if (TokenCtor(curr_token, val_buff) == 1)
+            if (TokenCtor(curr_token, val_buff, token_list->name_table) == 1)
             {
                 PRINT_RED("Could not read token %c in %s\n", *file_buff, __func__);
                 return 1;
@@ -275,3 +279,4 @@ int PrintTokenList(TokenList* token_list)
 
     return 0;
 }
+

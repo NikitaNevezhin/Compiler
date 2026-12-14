@@ -32,9 +32,9 @@ static int GenerateSubtree(const Node* root, FILE* asm_file, int* label_counter)
 
         case VAR:
         {   
-            fprintf(asm_file, "PUSH %d\n", root->val.var_idx);
+            fprintf(asm_file, "PUSH %d\n", root->val.ram_idx);
             fprintf(asm_file, "POPr AX\n");
-            fprintf(asm_file, "PUSHM [AX]\n", root->val.var_idx);
+            fprintf(asm_file, "PUSHM [AX]\n");
             break;
         }
 
@@ -44,7 +44,7 @@ static int GenerateSubtree(const Node* root, FILE* asm_file, int* label_counter)
             {
                 GenerateSubtree(root->right, asm_file, label_counter);
                 
-                fprintf(asm_file, "PUSH %d\n", root->left->val.var_idx);
+                fprintf(asm_file, "PUSH %d\n", root->left->val.ram_idx);
                 fprintf(asm_file, "POPr AX\n");
                 fprintf(asm_file, "POPM [AX]\n");
                 break;

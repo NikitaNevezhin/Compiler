@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 
+#include "name_table.h"
 
 // ---------------------------------------------
 //              General defines
@@ -75,7 +76,7 @@ union NodeVal
 {
     double num_val;
     OpType op_type;
-    VarIdx var_idx;
+    int ram_idx;
 };
 
 struct Node
@@ -92,20 +93,7 @@ struct Node
 struct Tree
 {
     Node* root;
-    int total_nodes;
-};
-
-struct VarInfo
-{
-    VarIdx idx;
-    const char* name;
-};
-
-const VarInfo VAR_TABLE[TOTAL_VARS] =
-{
-    {VAR_X, "x"},
-    {VAR_Y, "y"},
-    {VAR_Z, "z"}
+    NameTable* name_table;
 };
 
 // -------------------------------------
@@ -146,15 +134,15 @@ bool         IsLeaf              (Node* node);
 
 Node*        CopySubtree         (const Node* root);
 
-void         PrintTree           (Node* root);
+void         PrintTree           (Node* root, NameTable* name_table);
     
-void         FprintTree          (FILE* tree_file, Node* root);
+void         FprintTree          (FILE* tree_file, Node* root, NameTable* name_table);
 
 // ------------------
 // GRAPH DUMP SECTION
 // ------------------
 
-int             FormatNodeVal           (const Node* node, char* val_buff);
+int             FormatNodeVal           (const Node* node, NameTable* name_table, char* val_buff);
         
 int             TreeGraphDump           (Tree* tree, const char* html_filename, 
                                          const char* file, int line, const char* func);

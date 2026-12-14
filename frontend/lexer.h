@@ -3,6 +3,7 @@
 #define LEXER_H
 
 #include "../common/AST.h"
+#include "../common/name_table.h"
 
 // --------------------------------
 //        HELPER STRUCTURES
@@ -35,9 +36,12 @@ struct Token
 struct TokenList
 {
     Token* data;  // all tokens
+    
     int size;     // actual amount of tokens
     int capacity; // memory allocated for data
     int pos;      // token, parser currently works on
+
+    NameTable* name_table; // table with all of the vars and their RAM idxes
 };
 
 

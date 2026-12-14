@@ -44,7 +44,6 @@ int TreeInit(Tree* tree)
     assert(tree);
 
     tree->root = NULL;
-    tree->total_nodes = 0;
  
     return 0;
 }
@@ -54,8 +53,6 @@ int TreeDestroy(Tree* tree)
     if (tree == NULL) return 0;  // suppose it is already destroyed
 
     NodeDestroy(tree->root);
-
-    tree->total_nodes = 0;
 
     return 0;
 }
@@ -77,31 +74,31 @@ Node* CopySubtree(const Node* node)
     return NewNode(node->node_type, node->val, left_subtree, right_subtree);
 }
 
-void PrintTree(Node* root)
+void PrintTree(Node* root, NameTable* name_table)
 {
     assert(root);
 
     char val_buff[VAL_MAX_SIZE] = {};
-    FormatNodeVal(root, val_buff);
+    FormatNodeVal(root, name_table, val_buff);
 
     printf("(");
     printf("%s", val_buff);
 
-    if (root->left) PrintTree(root->left);
+    if (root->left) PrintTree(root->left, name_table);
     else            printf("()");
 
-    if (root->right) PrintTree(root->right);
+    if (root->right) PrintTree(root->right, name_table);
     else            printf("()");
 
     printf(")");
 }
 
-void FprintTree(FILE* tree_file, Node* root)
+void FprintTree(FILE* tree_file, Node* root, NameTable* name_table)
 {
     assert(tree_file);
 
     char val_buff[VAL_MAX_SIZE] = {};
-    FormatNodeVal(root, val_buff);
+    FormatNodeVal(root, name_table, val_buff);
 
     fprintf(tree_file, "(");
     if (root->node_type == OP)
@@ -110,10 +107,10 @@ void FprintTree(FILE* tree_file, Node* root)
     else
         fprintf(tree_file, "%s", val_buff);
 
-    if (root->left) FprintTree(tree_file, root->left);
+    if (root->left) FprintTree(tree_file, root->left, name_table);
     // else            fprintf(tree_file, "()");
 
-    if (root->right) FprintTree(tree_file, root->right);
+    if (root->right) FprintTree(tree_file, root->right, name_table);
     // else             fprintf(tree_file, "()");
 
     fprintf(tree_file, ")");

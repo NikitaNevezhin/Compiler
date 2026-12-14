@@ -236,7 +236,7 @@ static Node* ParseAssignment(TokenList* token_list)
     //skip ';'
     token_list->pos++;
 
-    Node* lvalue = NewNode(VAR, {.var_idx = var_token.token_value.var_idx}, NULL, NULL);
+    Node* lvalue = NewNode(VAR, {.ram_idx = var_token.token_value.ram_idx}, NULL, NULL);
 
     return NewNode(OP, {.op_type = ASSIGN}, lvalue, rvalue);
 }
@@ -402,8 +402,9 @@ int ParseTree(Tree* tree, const char* tree_filename)
     TokenizeFile(tree_filename, &token_list);
 
     tree->root = ParseProgram(&token_list);
+    tree->name_table = token_list.name_table;
 
-    TokenListDtor(&token_list);
+    TokenListDtor(&token_list); // name_table is not destroyed
 
     return 0;
 }
