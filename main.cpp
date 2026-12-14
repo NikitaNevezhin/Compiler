@@ -17,15 +17,8 @@ int main(void)
 
     GenerateAsm(&AST, ASM_FILENAME);
 
-    
-
     return EXIT_SUCCESS;
 }
-
-//TODO: 1. Tree Dump
-//      2. Tree now has name_table
-//      3. Destroy name_table somewhere
-//      4. code_generator also has to work with name_table
 
 // TODO: reorganize SPU
 //       1. MakeFile
