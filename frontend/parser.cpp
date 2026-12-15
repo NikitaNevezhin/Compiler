@@ -23,6 +23,8 @@ static Node*        ParsePrint             (TokenList* token_list);
 
 static Node*        ParseAssignment        (TokenList* token_list);
 
+static Node*        ParseCondition         (TokenList* token_list);
+
 static Node*        ParseExpression        (TokenList* token_list);
 
 static Node*        ParseTerm              (TokenList* token_list);
@@ -144,7 +146,7 @@ static Node* ParseIf(TokenList* token_list)
     // skip '('
     token_list->pos++;
 
-    Node* condition = ParseExpression(token_list);
+    Node* condition = ParseCondition(token_list);
     if (condition == NULL) return NULL;
 
     if (token_list->data[token_list->pos].token_type != TOKEN_RPAREN)
@@ -243,6 +245,28 @@ static Node* ParseAssignment(TokenList* token_list)
     token_list->name_table->data[var_token.token_value.ram_idx].is_declared = true;
 
     return NewNode(OP, {.op_type = ASSIGN}, lvalue, rvalue);
+}
+
+static Node* ParseCondition(TokenList* token_list)
+{
+    assert(token_list);
+
+    Node* left = ParseExpression(token_list);
+    if (left == NULL) return NULL;
+
+    //FIXME: checks for any operator, must check for comparison
+    if (token_list->data[token_list->pos].token_type != TOKEN_OP) // for cases like if (x) {...}
+    {
+        return left;
+    }
+
+    OpType op = token_list->data[token_list->pos].token_value.op_type;
+    token_list->pos++;
+
+    Node* right = ParseExpression(token_list);
+    if (right == NULL) return NULL;
+
+    return NewNode(OP, {.op_type = op}, left, right);
 }
 
 static Node* ParseExpression(TokenList* token_list)

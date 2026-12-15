@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <stdio.h>
 
+#include "../common/key_word_table.h"
 #include "../common/name_table.h"
 #include "../common/op_table.h"
 #include "../utils/FileTools.h"
@@ -14,6 +15,12 @@ static int          TokenCtor              (Token* token, const char* val_buff, 
 static int          TokenListCtor          (TokenList* token_list, int capacity);
 
 static const char*  GetTokenType           (Token token);
+
+static int          TokenizeNum            (const char** file_buff, char* val_buff);
+
+static int          TokenizeWord           (const char** file_buff, char* val_buff);
+
+static int          TokenizeOp             (const char** file_buff, char* val_buff);
 
 static int          Tokenize               (const char* file_buff, TokenList* token_list);
 
@@ -95,69 +102,33 @@ static int TokenCtor(Token* token, const char* val_buff, NameTable* name_table)
         return 0;
     }
 
-    if (strlen(val_buff) > 0)  // operator or variable or if statement or print_statement
+    for (size_t i = 0; i < TOTAL_KEY_WORDS; i++)
     {
-        if (strcmp(val_buff, "(") == 0) 
+        if (strcmp(val_buff, KEY_WORD_TABLE[i].name) == 0)
         {
-            token->token_type = TOKEN_LPAREN;
+            token->token_type = KEY_WORD_TABLE[i].type;
             return 0;
         }
-
-        if (strcmp(val_buff, ")") == 0)
-        {
-            token->token_type = TOKEN_RPAREN;
-            return 0;
-        }
-
-        if (strcmp(val_buff, "{") == 0)
-        {
-            token->token_type = TOKEN_LBRACE;
-            return 0;
-        }
-
-        if (strcmp(val_buff, "}") == 0)
-        {
-            token->token_type = TOKEN_RBRACE;
-            return 0;
-        }
-
-        if (strcmp(val_buff, ";") == 0)
-        {
-            token->token_type = TOKEN_SEMICOLON;
-            return 0;
-        }
-
-        if (strcmp(val_buff, "if") == 0)
-        {
-            token->token_type = TOKEN_IF;
-            return 0;
-        }
-
-        if (strcmp(val_buff, "print") == 0)
-        {
-            token->token_type = TOKEN_PRINT;
-            return 0;
-        }
-
-        for (int i = 0; i < TOTAL_OPS; i++)
-        {
-            if (strcmp(val_buff, OP_TABLE[i].designation) == 0)
-            {
-                token->token_type = TOKEN_OP;
-                token->token_value.op_type = OP_TABLE[i].op;
-                return 0;
-            }
-        }
-
-        // otherwise it is a variable
-
-        token->token_type = TOKEN_VAR;
-        token->token_value.ram_idx = NameSetOrGet(name_table, strdup(val_buff));
-
-        return 0;
     }
 
-    return 1;  // could not get value
+    for (int i = 0; i < TOTAL_OPS; i++)
+    {
+        if (strcmp(val_buff, OP_TABLE[i].designation) == 0)
+        {
+            token->token_type = TOKEN_OP;
+            token->token_value.op_type = OP_TABLE[i].op;
+            return 0;
+        }
+    }
+
+    // otherwise it is a variable
+
+    //FIXME: variable can have any name like "@"
+    token->token_type = TOKEN_VAR;
+    token->token_value.ram_idx = NameSetOrGet(name_table, strdup(val_buff));
+
+    return 0;
+    
 }
 
 static int TokenListCtor(TokenList* token_list, int capacity)
@@ -183,6 +154,65 @@ static int TokenListCtor(TokenList* token_list, int capacity)
     return 0;
 }
 
+static int TokenizeNum(const char** file_buff, char* val_buff)
+{
+    assert(file_buff);
+    assert(val_buff);
+
+    int curr_idx = 0;
+    while (isdigit(**file_buff) || **file_buff == '.')
+    {
+        val_buff[curr_idx] = **file_buff;
+        curr_idx++;
+        (*file_buff)++;
+    }
+    
+    val_buff[curr_idx] = '\0';
+
+    return 0;
+}
+
+static int TokenizeWord(const char** file_buff, char* val_buff)
+{
+    assert(file_buff);
+    assert(val_buff);
+
+    int curr_idx = 0;
+    while (isalnum(**file_buff) || **file_buff == '_') // if we got here, then first symbol is already not a digit hence it is a variable
+    {
+        val_buff[curr_idx] = **file_buff;
+        curr_idx++;
+        (*file_buff)++;
+    }
+
+    val_buff[curr_idx] = '\0';
+
+    return 0;
+}
+
+static int TokenizeOp(const char** file_buff, char* val_buff)
+{
+    assert(file_buff);
+    assert(val_buff);
+
+    char curr = **file_buff;
+    char peek_next = *(*file_buff + 1); // for case like ==, <=, >=
+
+    val_buff[0] = curr;
+    (*file_buff)++; // first symbol taken
+
+    if ((curr == '=' || curr == '>' || curr == '<' || curr == '!') && peek_next == '=')
+    {
+        val_buff[1] = peek_next;
+        val_buff[2] = '\0';
+        (*file_buff)++; // second symbol taken
+    }
+
+    else val_buff[1] = '\0';
+
+    return 0;
+}
+
 static int Tokenize(const char* file_buff, TokenList* token_list)
 {
     assert(file_buff);
@@ -193,63 +223,25 @@ static int Tokenize(const char* file_buff, TokenList* token_list)
 
     while (*file_buff != '\0')
     {
+        char val_buff[256] = {};
+
+        if (isdigit(*file_buff) || *file_buff == '.') TokenizeNum(&file_buff, val_buff);
+
+        else if (isalpha(*file_buff) || *file_buff == '_') TokenizeWord(&file_buff, val_buff);
+
+        else TokenizeOp(&file_buff, val_buff);
+
         Token* curr_token = &token_list->data[token_list->size];
 
-        if (isdigit(*file_buff) || *file_buff == '.')  // cases like 3.1.4 will be processed by in TokenCtor in IsStrDouble
+        if (TokenCtor(curr_token, val_buff, token_list->name_table) != 0)
         {
-            char num_buff[256] = {};
-            int curr_idx = 0;
-            while (isdigit(*file_buff) || *file_buff == '.')
-            {
-                num_buff[curr_idx] = *file_buff;
-                curr_idx++;
-                file_buff++;
-            }
-            num_buff[curr_idx] = '\0';
-
-            if (TokenCtor(curr_token, num_buff, token_list->name_table) == 1)
-            {
-                PRINT_RED("Could not read token %c in %s\n", *file_buff, __func__);
-                return 1;
-            }
-
-            token_list->size++;
+            PRINT_RED("Unknown word '%s' in %s\n", val_buff, __func__);
+            return 1;
         }
 
-        else if (isalpha(*file_buff) || *file_buff == '_')
-        {
-            char word_buff[256] = {};
-            int curr_idx = 0;
-            while (isalnum(*file_buff) || *file_buff == '_') // if we got here, then first symbol is already not a digit hence it is a variable
-            {
-                word_buff[curr_idx] = *file_buff;
-                curr_idx++;
-                file_buff++;
-            }
-
-            word_buff[curr_idx] = '\0';
-            if (TokenCtor(curr_token, word_buff, token_list->name_table) != 0)
-            {
-                PRINT_RED("Unknown word '%s' in %s\n", word_buff, __func__);
-                return 1;
-            }
-
-            token_list->size++;
-        }
-
-        else
-        {
-            char val_buff[] = {*file_buff, '\0'};
-            if (TokenCtor(curr_token, val_buff, token_list->name_table) == 1)
-            {
-                PRINT_RED("Could not read token %c in %s\n", *file_buff, __func__);
-                return 1;
-            }
-
-            file_buff++;
-            token_list->size++;
-        }
+        token_list->size++;
     }
+
 
     token_list->data[token_list->size].token_type = TOKEN_END;
 

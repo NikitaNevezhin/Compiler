@@ -84,14 +84,24 @@ static int GenerateSubtree(const Node* root, FILE* asm_file, int* label_counter)
             int curr_label = *label_counter;
             (*label_counter)++;
 
-            // build condition - its value is now on the top of stack
-            GenerateSubtree(root->left, asm_file, label_counter);
+            if (root->left->node_type != OP)
+            {
+                GenerateSubtree(root->left, asm_file, label_counter);
+                fprintf(asm_file, "PUSH 0\n");
+                fprintf(asm_file, "JE :%d\n", curr_label);
+                GenerateSubtree(root->right, asm_file, label_counter);
+                fprintf(asm_file, ":%d\n", curr_label);
+                break;
+            }
 
-            fprintf(asm_file, "PUSH 0\n");
-            fprintf(asm_file, "JE :%d\n\n", curr_label);
+            Node* condition = root->left;
 
+            GenerateSubtree(condition->left, asm_file, label_counter);
+            GenerateSubtree(condition->right, asm_file, label_counter);
+            
+            fprintf(asm_file, "%s :%d\n", OP_TABLE[condition->val.op_type].op_name, curr_label);
             GenerateSubtree(root->right, asm_file, label_counter);
-            fprintf(asm_file, ":%d\n\n", curr_label);
+            fprintf(asm_file, ":%d\n", curr_label);
             break;
         }
 

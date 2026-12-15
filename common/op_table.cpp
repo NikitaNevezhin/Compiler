@@ -30,5 +30,14 @@ const OpInfo OP_TABLE[TOTAL_OPS] =
     {  TANH,   "tanh",   "TANH",  1,            {.unary  =    tanh} },
     {   EXP,    "exp",    "EXP",  1,            {.unary  =     exp} },
     {  SQRT,   "sqrt",   "SQRT",  1,            {.unary  =    sqrt} },
-    {ASSIGN,      "=", "ASSIGN",  2,            {.binary =    NULL} }
+    {ASSIGN,      "=", "ASSIGN",  2,            {.binary =    NULL} },
+    {    EQ,     "==",    "JNE",  2,            {.binary =    NULL} },  // jump if not equal
+    {   AEQ,     ">=",    " JA",  2,            {.binary =    NULL} },
+    {   BEQ,     "<=",     "JB",  2,            {.binary =    NULL} }, 
+    {   NEQ,     "!=",     "JE",  2,            {.binary =    NULL} },  // jump if equal
+    { BELOW,      "<",    "JBE",  2,            {.binary =    NULL} },
+    { ABOVE,      ">",    "JAE",  2,            {.binary =    NULL} }
+
+
+
 };

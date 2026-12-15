@@ -60,6 +60,12 @@ enum OpType
 
     // programming operations
     ASSIGN,
+    EQ,
+    AEQ,
+    BEQ,
+    NEQ,
+    BELOW,
+    ABOVE,
 
     OP_NONE
 };
